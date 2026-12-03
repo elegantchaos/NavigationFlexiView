@@ -1,0 +1,18 @@
+# Finder metadata
+.DS_Store
+
+# Xcode user settings
+xcuserdata/
+*.xcuserstate
+*.xccheckout
+*.xcscmblueprint
+
+# Build output
+.build/
+build/
+DerivedData/
+*.xcresult
+
+# AgentTools machine-local settings and worktrees
+.agt/local/
+.worktrees/

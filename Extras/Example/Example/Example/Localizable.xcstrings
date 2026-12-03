@@ -1,0 +1,126 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "sidebar.title": {
+      "comment": "Title for a sample sidebar group or destination.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Browse"
+          }
+        }
+      }
+    },
+    "sidebar.library": {
+      "comment": "Title for a sample sidebar group or destination.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Library"
+          }
+        }
+      }
+    },
+    "sidebar.books": {
+      "comment": "Title for a sample sidebar group or destination.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Books"
+          }
+        }
+      }
+    },
+    "sidebar.series": {
+      "comment": "Title for a sample sidebar group or destination.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Series"
+          }
+        }
+      }
+    },
+    "sidebar.tools": {
+      "comment": "Title for a sample sidebar group or destination.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tools"
+          }
+        }
+      }
+    },
+    "sidebar.capture": {
+      "comment": "Title for a sample sidebar group or destination.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Capture"
+          }
+        }
+      }
+    },
+    "detail.captureDescription": {
+      "comment": "Text shown in a sample detail pane.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A sample tool that opens directly from the sidebar."
+          }
+        }
+      }
+    },
+    "detail.sampleDescription": {
+      "comment": "Text shown in a sample detail pane.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fictional data for the example."
+          }
+        }
+      }
+    },
+    "detail.selectItem": {
+      "comment": "Text shown in a sample detail pane.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select an Item"
+          }
+        }
+      }
+    },
+    "detail.selectSection": {
+      "comment": "Text shown in a sample detail pane.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select a Section"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.1"
+}
