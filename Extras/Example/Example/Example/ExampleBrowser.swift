@@ -11,10 +11,17 @@ struct ExampleBrowser: View {
   /// The selected destination and remembered library entries for this window.
   @State private var selection = ExampleSelection()
 
+  /// Keeps the sidebar visible, including in iPad portrait.
+  @State private var columnVisibility = NavigationSplitViewVisibility.all
+
+  /// Whether the split is collapsed into a navigation stack.
+  @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+
   /// Supplies the native columns and their widths to the package.
   var body: some View {
     @Bindable var selection = selection
     NavigationFlexiView(
+      columnVisibility: $columnVisibility,
       selection: selection.destination,
       layout: { $0.hasIndex ? .threeColumn : .twoColumn }
     ) {
@@ -33,7 +40,15 @@ struct ExampleBrowser: View {
         item: selection.destination.flatMap { selection[$0] }
       )
     }
-    .onChange(of: selection.destination, initial: true) {
+    .onChange(of: selection.destination, initial: true, restoreRememberedItem)
+  }
+
+  /// Shows the new destination's last item beside its index.
+  ///
+  /// A collapsed split pushes the detail for any selected item, so at compact widths the index
+  /// opens with nothing selected instead.
+  private func restoreRememberedItem() {
+    if horizontalSizeClass != .compact {
       selection.restoreIndex(for: selection.destination)
     }
   }

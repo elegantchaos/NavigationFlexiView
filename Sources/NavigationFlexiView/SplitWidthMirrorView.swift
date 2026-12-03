@@ -8,7 +8,8 @@
 
   /// Records user divider drags in a native split and restores them in its replacement.
   ///
-  /// It lives in the sidebar pane and finds the enclosing `NSSplitView` by ancestry. It positions
+  /// It lives in the sidebar pane and finds the enclosing `NSSplitView` by ancestry, again whenever
+  /// a split reports a resize, because SwiftUI can rebuild the native split around it. It positions
   /// dividers directly, so it never competes with the caller's SwiftUI width preferences.
   final class SplitWidthMirrorView: NSView {
     /// The widths shared by both splits.
@@ -36,46 +37,53 @@
       fatalError("init(coder:) is not supported")
     }
 
-    /// Connects or disconnects the observer when the host changes windows.
+    /// Starts or stops listening when the view joins or leaves a window, and finds its split.
     override func viewDidMoveToWindow() {
       super.viewDidMoveToWindow()
-      observeEnclosingSplit()
-    }
-
-    /// Connects or disconnects the observer when SwiftUI reparents the view.
-    override func viewDidMoveToSuperview() {
-      super.viewDidMoveToSuperview()
-      observeEnclosingSplit()
-    }
-
-    /// Finds the split whose first pane contains this view, and restores once it has laid out.
-    private func observeEnclosingSplit() {
       NotificationCenter.default.removeObserver(
-        self, name: NSSplitView.didResizeSubviewsNotification, object: splitView)
+        self, name: NSSplitView.didResizeSubviewsNotification, object: nil)
       splitView = nil
       guard window != nil else { return }
-
-      var child: NSView = self
-      while let parent = child.superview {
-        if let split = parent as? NSSplitView {
-          guard split.arrangedSubviews.first === child else { return }
-          splitView = split
-          NotificationCenter.default.addObserver(
-            self, selector: #selector(splitDidResize(_:)),
-            name: NSSplitView.didResizeSubviewsNotification, object: split)
-          Task { [weak self] in self?.restoreIfNeeded() }
-          return
-        }
-        child = parent
-      }
+      NotificationCenter.default.addObserver(
+        self, selector: #selector(splitDidResize(_:)),
+        name: NSSplitView.didResizeSubviewsNotification, object: nil)
+      Task { [weak self] in self?.adoptEnclosingSplit() }
     }
 
-    /// Records user drags, and restores remembered widths after the split's own layout.
+    /// Records user drags in this view's split, and restores widths in a split it has just joined.
+    ///
+    /// Any split's notification is considered, because SwiftUI can rebuild the native split while
+    /// this view stays in place; the enclosing split is found again each time.
     @objc private func splitDidResize(_ notification: Notification) {
+      guard let split = notification.object as? NSSplitView,
+        let sidebar = split.arrangedSubviews.first, isDescendant(of: sidebar)
+      else { return }
+      if split !== splitView {
+        splitView = split
+        needsRestore = true
+      }
       if notification.userInfo?["NSSplitViewUserResizeKey"] as? NSNumber == 1 {
         recordWidths()
       } else {
         restoreIfNeeded()
+      }
+    }
+
+    /// Finds the split whose sidebar contains this view, and restores widths once it has a size.
+    private func adoptEnclosingSplit() {
+      var view = superview
+      while let current = view {
+        if let split = current as? NSSplitView, let sidebar = split.arrangedSubviews.first,
+          isDescendant(of: sidebar)
+        {
+          if split !== splitView {
+            splitView = split
+            needsRestore = true
+          }
+          restoreIfNeeded()
+          return
+        }
+        view = current.superview
       }
     }
 

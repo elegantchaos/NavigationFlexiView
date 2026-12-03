@@ -28,6 +28,7 @@ In Xcode, add the [GitHub package](https://github.com/elegantchaos/NavigationFle
 import NavigationFlexiView
 
 NavigationFlexiView(
+  columnVisibility: $columnVisibility,
   selection: selectedDestination,
   layout: { $0.hasIndex ? .threeColumn : .twoColumn }
 ) {
@@ -43,9 +44,11 @@ NavigationFlexiView(
 
 The caller owns the selection. With no selection, the view uses three columns. The middle column is only shown for three-column destinations.
 
-Set column widths with `navigationSplitViewColumnWidth`, as you would for `NavigationSplitView`. On macOS, when the user drags a divider, the view carries the new sidebar and middle-column widths across to the other split, and restores them when switching back. Widths belong to the mounted view.
+`columnVisibility` is optional and works as it does for `NavigationSplitView`, read in three-column terms: `.all` shows every column, `.doubleColumn` hides the sidebar, and `.detailOnly` shows only the detail. Both splits follow the same value, so hiding the sidebar in one destination hides it in the others, and the binding sees the user's own toggles. The view re-applies the value whenever it becomes regular width, so `.all` keeps the sidebar visible on iPad where the platform would otherwise hide it. When the window narrows and the platform hides columns to fit, the value is left alone, and the columns come back as the window widens. SwiftUI treats `.doubleColumn` and `.automatic` as equal, so a caller cannot start with the sidebar hidden using `.doubleColumn`: it leaves the platform to decide. Without a binding the platform decides.
 
-At compact widths, such as on iPhone, the view collapses into a navigation stack just as `NavigationSplitView` does. It keeps the same split mounted as the selection changes, so pushes and Back behave normally. A two-column destination's detail is pushed directly from the sidebar.
+Set column widths with `navigationSplitViewColumnWidth`, as you would for `NavigationSplitView`. When the user drags a divider, the view carries the new widths across to the other split: on macOS the sidebar and middle column, on iPad the sidebar. Widths belong to the mounted view.
+
+At compact widths, such as on iPhone, the view collapses into a navigation stack just as `NavigationSplitView` does. It keeps the same split mounted as the selection changes, so pushes and Back behave normally. A two-column destination's detail is pushed directly from the sidebar. As with `NavigationSplitView`, a collapsed split pushes the detail whenever the middle column has a selection, so don't restore a remembered selection there when the sidebar selection changes.
 
 On macOS, apply `.navigationFlexiSidebarFocus()` to the sidebar's focusable list to transfer keyboard focus after replacing a split.
 
