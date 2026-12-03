@@ -44,13 +44,100 @@ NavigationFlexiView(
 
 The caller owns the selection. With no selection, the view uses three columns. The middle column is only shown for three-column destinations. Switching between two and three columns replaces the native split, so the sidebar and detail are rebuilt: keep their state, such as selections, outside them. The view uses the balanced split style, which a caller's own `navigationSplitViewStyle` cannot override.
 
-`columnVisibility` is optional and works as it does for `NavigationSplitView`, read in three-column terms: `.all` shows every column, `.doubleColumn` hides the sidebar, and `.detailOnly` shows only the detail. Both splits follow the same value, so hiding the sidebar in one destination hides it in the others, and the binding sees the user's own toggles. On iPad the view re-applies the value whenever a split is mounted, so `.all` keeps the sidebar visible where the platform would otherwise hide it. When the window narrows and the platform hides columns to fit, the value is left alone, and the columns come back as the window widens. In iPad portrait, iPadOS shows a three-column destination's sidebar as an overlay rather than beside the other columns. SwiftUI treats `.doubleColumn` and `.automatic` as equal, so a caller cannot start with the sidebar hidden using `.doubleColumn`: it leaves the platform to decide. For the same reason, once the user hides the sidebar the binding reads `.doubleColumn`, and assigning `.automatic` then is no change; assign `.all` to show the sidebar again. Without a binding the platform decides.
+### Column visibility
+
+`columnVisibility` is optional and works as it does for `NavigationSplitView`, read in three-column terms: `.all` shows every column, `.doubleColumn` hides the sidebar, and `.detailOnly` shows only the detail. Both splits follow the same value, so hiding the sidebar in one destination hides it in the others, and the binding sees the user's own toggles. Without a binding the platform decides.
+
+On iPad the view re-applies the value whenever a split is mounted, so `.all` keeps the sidebar visible where the platform would otherwise hide it. When the window narrows and the platform hides columns to fit, the value is left alone, and the columns come back as the window widens. In iPad portrait, iPadOS shows a three-column destination's sidebar as an overlay rather than beside the other columns.
+
+SwiftUI treats `.doubleColumn` and `.automatic` as equal, so a caller cannot start with the sidebar hidden using `.doubleColumn`: it leaves the platform to decide. For the same reason, once the user hides the sidebar the binding reads `.doubleColumn`, and assigning `.automatic` then is no change; assign `.all` to show the sidebar again.
+
+### Column widths
 
 Set column widths with `navigationSplitViewColumnWidth`, as you would for `NavigationSplitView`. When the user drags a divider, the view carries the new widths across to the other split: on macOS the sidebar and middle column, on iPad the sidebar. Widths belong to the mounted view.
 
-At compact widths, such as on iPhone, the view collapses into a navigation stack just as `NavigationSplitView` does. It keeps the same split mounted as the selection changes, so pushes and Back behave normally. A two-column destination's detail is pushed directly from the sidebar. As with `NavigationSplitView`, a collapsed split pushes the detail whenever the middle column has a selection, so don't restore a remembered selection there when the sidebar selection changes.
+### Compact widths
 
-On macOS, apply `.navigationFlexiSidebarFocus()` to the sidebar's focusable list to transfer keyboard focus after replacing a split.
+At compact widths, such as on iPhone, the view collapses into a navigation stack just as `NavigationSplitView` does. It keeps the same split mounted as the selection changes, so pushes and Back behave normally. A two-column destination's detail is pushed directly from the sidebar.
+
+### Sidebar focus on macOS
+
+Clicking a sidebar row that changes between two and three columns replaces the split, so on macOS the sidebar list is a new view without keyboard focus. The row the user just clicked is then drawn with the inactive selection highlight, as if the sidebar had lost focus. Apply `.navigationFlexiSidebarFocus()` to the sidebar's `List` to give the new list focus when it appears with a selection:
+
+```swift
+struct Sidebar: View {
+  @Binding var selection: Destination?
+
+  var body: some View {
+    List(selection: $selection) {
+      ForEach(Destination.allCases) { destination in
+        NavigationLink(value: destination) {
+          Label(destination.title, systemImage: destination.symbol)
+        }
+      }
+    }
+    .navigationFlexiSidebarFocus()
+  }
+}
+```
+
+The modifier does nothing on other platforms, so it can be applied unconditionally.
+
+## Routing
+
+Routing works as it does for a `NavigationSplitView` driven by list selections. The sidebar's selection chooses the destination, and with it the layout; each index's selection chooses the detail. The columns show them, so the split itself needs no `navigationDestination`.
+
+Keep the selections in a model outside the columns, since switching layouts rebuilds the sidebar and detail. Give each index its own selection, so a destination's item survives a visit elsewhere, and remember the last item separately from the one currently selected: when the user goes Back at compact widths, the split sets the index's selection to nil.
+
+```swift
+@Observable
+final class Router {
+  /// The sidebar selection.
+  var destination: Destination?
+
+  /// The item currently selected in each index.
+  private var activeItems: [Destination: Item] = [:]
+
+  /// The last item selected in each index.
+  private var rememberedItems: [Destination: Item] = [:]
+
+  /// Binds one index to its own selection.
+  subscript(destination: Destination) -> Item? {
+    get { activeItems[destination] }
+    set {
+      activeItems[destination] = newValue
+      if let newValue {
+        rememberedItems[destination] = newValue
+      }
+    }
+  }
+
+  /// Shows a destination's last item beside its index.
+  func restoreItem(for destination: Destination) {
+    activeItems[destination] = rememberedItems[destination]
+  }
+}
+```
+
+Bind the sidebar to `$router.destination` and each index to `$router[destination]`, using `NavigationLink(value:)` rows inside `List(selection:)` as in the sidebar example above. Build the detail from the current destination and its item.
+
+A collapsed split pushes the detail whenever the middle column has a selection. Restore a remembered item only at regular widths, and at compact widths clear the active item instead, so a destination opens on its index rather than jumping straight to an item:
+
+```swift
+@Environment(\.horizontalSizeClass) private var horizontalSizeClass
+
+NavigationFlexiView(selection: router.destination, layout: layout) { ... }
+  .onChange(of: router.destination, initial: true) {
+    guard let destination = router.destination else { return }
+    if horizontalSizeClass == .compact {
+      router[destination] = nil
+    } else {
+      router.restoreItem(for: destination)
+    }
+  }
+```
+
+To navigate from code, set the destination and then its item, as you would set a split view's selections.
 
 ## Example
 
