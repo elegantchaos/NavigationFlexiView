@@ -47,7 +47,9 @@ public struct NavigationFlexiView<Sidebar: View, Content: View, Detail: View>: V
   /// With no selection the layout uses three columns. Pass `columnVisibility` to choose which
   /// columns are shown, in three-column terms: `.all` shows every column and `.detailOnly` only
   /// the detail. SwiftUI treats `.doubleColumn` as equal to `.automatic`, so both leave the
-  /// platform to decide. A toggle in either split updates the binding. On iPadOS the view
+  /// platform to decide. A toggle in either split updates the binding; once the user hides the
+  /// sidebar it reads `.doubleColumn`, and assigning `.automatic` then is no change, so assign
+  /// `.all` to show the sidebar again. On iPadOS the view
   /// re-applies the value whenever a split is mounted, so `.all` keeps the sidebar visible where
   /// the platform would otherwise hide it. Without a binding the platform decides.
   public init<Selection: Hashable>(

@@ -46,10 +46,13 @@ struct ExampleBrowser: View {
   /// Shows the new destination's last item beside its index.
   ///
   /// A collapsed split pushes the detail for any selected item, so at compact widths the index
-  /// opens with nothing selected instead.
+  /// opens with nothing selected instead, clearing any item left active by an earlier visit while
+  /// keeping it remembered.
   private func restoreRememberedItem() {
     if horizontalSizeClass != .compact {
       selection.restoreIndex(for: selection.destination)
+    } else if let destination = selection.destination {
+      selection[destination] = nil
     }
   }
 }
