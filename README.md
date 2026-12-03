@@ -28,26 +28,33 @@ In Xcode, add the [GitHub package](https://github.com/elegantchaos/NavigationFle
 import NavigationFlexiView
 
 NavigationFlexiView(
+  columnVisibility: $columnVisibility,
   selection: selectedDestination,
   layout: { $0.hasIndex ? .threeColumn : .twoColumn }
 ) {
   Sidebar(selection: $selectedDestination)
+    .navigationSplitViewColumnWidth(min: 180, ideal: 240)
 } content: {
   Index(destination: selectedDestination)
+    .navigationSplitViewColumnWidth(min: 160, ideal: 260)
 } detail: {
   Detail(destination: selectedDestination)
-} compact: {
-  CompactBrowser()
 }
 ```
 
-The caller owns selection and compact routes. With no selection, the view starts in three columns at regular widths. In a two-column split, the index builder is skipped. At compact widths, the compact builder stays mounted as the selection changes.
+The caller owns the selection. With no selection, the view uses three columns. The middle column is only shown for three-column destinations. Switching between two and three columns replaces the native split, so the sidebar and detail are rebuilt: keep their state, such as selections, outside them. The view uses the balanced split style, which a caller's own `navigationSplitViewStyle` cannot override.
 
-On macOS, apply `.navigationFlexiSidebarFocus()` to the sidebar's focusable list to transfer keyboard focus after replacing a split. The container carries user-resized sidebar widths between the two native split views and restores the middle-column width when returning to three columns. Widths belong to the mounted container. SwiftUI uses preferred widths on iPadOS, where its native split does not expose the Mac divider-resize notification.
+`columnVisibility` is optional and works as it does for `NavigationSplitView`, read in three-column terms: `.all` shows every column, `.doubleColumn` hides the sidebar, and `.detailOnly` shows only the detail. Both splits follow the same value, so hiding the sidebar in one destination hides it in the others, and the binding sees the user's own toggles. On iPad the view re-applies the value whenever a split is mounted, so `.all` keeps the sidebar visible where the platform would otherwise hide it. When the window narrows and the platform hides columns to fit, the value is left alone, and the columns come back as the window widens. In iPad portrait, iPadOS shows a three-column destination's sidebar as an overlay rather than beside the other columns. SwiftUI treats `.doubleColumn` and `.automatic` as equal, so a caller cannot start with the sidebar hidden using `.doubleColumn`: it leaves the platform to decide. For the same reason, once the user hides the sidebar the binding reads `.doubleColumn`, and assigning `.automatic` then is no change; assign `.all` to show the sidebar again. Without a binding the platform decides.
+
+Set column widths with `navigationSplitViewColumnWidth`, as you would for `NavigationSplitView`. When the user drags a divider, the view carries the new widths across to the other split: on macOS the sidebar and middle column, on iPad the sidebar. Widths belong to the mounted view.
+
+At compact widths, such as on iPhone, the view collapses into a navigation stack just as `NavigationSplitView` does. It keeps the same split mounted as the selection changes, so pushes and Back behave normally. A two-column destination's detail is pushed directly from the sidebar. As with `NavigationSplitView`, a collapsed split pushes the detail whenever the middle column has a selection, so don't restore a remembered selection there when the sidebar selection changes.
+
+On macOS, apply `.navigationFlexiSidebarFocus()` to the sidebar's focusable list to transfer keyboard focus after replacing a split.
 
 ## Example
 
-Open the [example workspace](Extras/Example/Example.xcworkspace) to run the sample browser on Mac, iPhone, or iPad. It shows library destinations with three columns, a direct Capture destination, and the compact stack. The [example README](Extras/Example/README.md) lists the interactions to try.
+Open the [example workspace](Extras/Example/Example.xcworkspace) to run the sample browser on Mac, iPhone, or iPad. It shows library destinations with three columns and a direct Capture destination. The [example README](Extras/Example/README.md) lists the interactions to try.
 
 ## License
 

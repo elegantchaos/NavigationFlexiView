@@ -5,26 +5,19 @@
 
 import SwiftUI
 
-/// Opens the same sidebar destination in either a split view or the compact stack.
+/// Shows a sidebar destination as a split view navigation link.
 struct ExampleSidebarRow: View {
   /// The destination represented by this row.
   let destination: SidebarDestination
 
-  /// Whether the row pushes a compact route.
-  let usesCompactRoutes: Bool
-
-  /// Shows the row label and passes the route type expected by its container.
+  /// Shows the row label linked to its destination.
   var body: some View {
-    let label = Label {
-      Text(destination.title)
-    } icon: {
-      Image(systemName: destination.symbol)
-    }
-
-    if usesCompactRoutes {
-      NavigationLink(value: CompactRoute.section(destination)) { label }
-    } else {
-      NavigationLink(value: destination) { label }
+    NavigationLink(value: destination) {
+      Label {
+        Text(destination.title)
+      } icon: {
+        Image(systemName: destination.symbol)
+      }
     }
   }
 }
