@@ -9,11 +9,14 @@ import SwiftUI
 ///
 /// Use it in place of `NavigationSplitView` when some sidebar destinations have no middle column.
 /// The caller owns its selection, may own the column visibility, and sets column widths with
-/// `navigationSplitViewColumnWidth`, as for `NavigationSplitView`. On macOS the view carries the user's divider drags across split
-/// replacements for its lifetime. At compact widths it always mounts the three-column split, so the
+/// `navigationSplitViewColumnWidth`, as for `NavigationSplitView`. The view carries the user's
+/// divider drags across split replacements for its lifetime: the sidebar and middle column on
+/// macOS, the sidebar on iPadOS. At compact widths it always mounts the three-column split, so the
 /// collapsed navigation stack survives selection changes; a two-column destination's detail is
-/// pushed in place of the middle column there. Use `navigationFlexiSidebarFocus()` on the
-/// sidebar's focusable list to transfer Mac keyboard focus when the split is replaced.
+/// pushed in place of the middle column there. Switching between two and three columns replaces
+/// the native split, so the caller's sidebar and detail are rebuilt and should keep their state
+/// outside the view. Use `navigationFlexiSidebarFocus()` on the sidebar's focusable list to
+/// transfer Mac keyboard focus when the split is replaced.
 public struct NavigationFlexiView<Sidebar: View, Content: View, Detail: View>: View {
   /// The layout for the current selection; nil when nothing is selected.
   private let layout: NavigationFlexiLayout?
@@ -42,10 +45,11 @@ public struct NavigationFlexiView<Sidebar: View, Content: View, Detail: View>: V
   /// Creates a view whose column count follows the accepted sidebar selection.
   ///
   /// With no selection the layout uses three columns. Pass `columnVisibility` to choose which
-  /// columns are shown, in three-column terms: `.doubleColumn` hides the sidebar, and a two-column
-  /// destination shows its sidebar for `.all` and `.automatic`. The view re-applies the value
-  /// whenever it becomes regular width, so `.all` keeps the sidebar visible where the platform
-  /// would otherwise hide it. Without a binding the platform decides, as for `.automatic`.
+  /// columns are shown, in three-column terms: `.all` shows every column and `.detailOnly` only
+  /// the detail. SwiftUI treats `.doubleColumn` as equal to `.automatic`, so both leave the
+  /// platform to decide. A toggle in either split updates the binding. On iPadOS the view
+  /// re-applies the value whenever a split is mounted, so `.all` keeps the sidebar visible where
+  /// the platform would otherwise hide it. Without a binding the platform decides.
   public init<Selection: Hashable>(
     columnVisibility: Binding<NavigationSplitViewVisibility>? = nil,
     selection: Selection?,
@@ -99,5 +103,18 @@ public struct NavigationFlexiView<Sidebar: View, Content: View, Detail: View>: V
       FlexiVisibilitySync(
         columnVisibility: columnVisibility, visibility: visibility,
         isRegular: horizontalSizeClass != .compact, isTwoColumn: isTwoColumn))
+  }
+}
+
+#Preview {
+  let layout: (String) -> NavigationFlexiLayout = { _ in .threeColumn }
+  NavigationFlexiView(selection: "Books", layout: layout) {
+    List {
+      Text(verbatim: "Books")
+    }
+  } content: {
+    Text(verbatim: "Index")
+  } detail: {
+    Text(verbatim: "Detail")
   }
 }

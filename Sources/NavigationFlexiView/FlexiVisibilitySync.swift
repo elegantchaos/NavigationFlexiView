@@ -11,7 +11,8 @@ import SwiftUI
 /// or hide columns, and sees the user's own toggles. Whenever a regular-width split is mounted,
 /// when the view first appears, becomes regular width or switches between two and three columns,
 /// the current choice is re-applied so the native split acts on it, and the values a new split
-/// writes while it sets itself up are ignored. Without a binding the splits share their own visibility, starting at `.automatic`.
+/// writes while it sets itself up are ignored. Without a binding the splits share their own
+/// visibility, starting at `.automatic`.
 struct FlexiVisibilitySync: ViewModifier {
   /// The caller's visibility, if it supplied one.
   let columnVisibility: Binding<NavigationSplitViewVisibility>?

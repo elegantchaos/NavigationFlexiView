@@ -42,7 +42,7 @@ NavigationFlexiView(
 }
 ```
 
-The caller owns the selection. With no selection, the view uses three columns. The middle column is only shown for three-column destinations.
+The caller owns the selection. With no selection, the view uses three columns. The middle column is only shown for three-column destinations. Switching between two and three columns replaces the native split, so the sidebar and detail are rebuilt: keep their state, such as selections, outside them. The view uses the balanced split style, which a caller's own `navigationSplitViewStyle` cannot override.
 
 `columnVisibility` is optional and works as it does for `NavigationSplitView`, read in three-column terms: `.all` shows every column, `.doubleColumn` hides the sidebar, and `.detailOnly` shows only the detail. Both splits follow the same value, so hiding the sidebar in one destination hides it in the others, and the binding sees the user's own toggles. On iPad the view re-applies the value whenever a split is mounted, so `.all` keeps the sidebar visible where the platform would otherwise hide it. When the window narrows and the platform hides columns to fit, the value is left alone, and the columns come back as the window widens. In iPad portrait, iPadOS shows a three-column destination's sidebar as an overlay rather than beside the other columns. SwiftUI treats `.doubleColumn` and `.automatic` as equal, so a caller cannot start with the sidebar hidden using `.doubleColumn`: it leaves the platform to decide. Without a binding the platform decides.
 

@@ -10,10 +10,10 @@
   ///
   /// It lives in the sidebar pane and finds the enclosing `NSSplitView` by ancestry, again whenever
   /// a split reports a resize, because SwiftUI can rebuild the native split around it. It positions
-  /// dividers directly. SwiftUI applies the caller's width preferences to a new split shortly after
-  /// it appears, so the remembered widths are put back after each resize the split makes on its own,
-  /// until the user drags a divider or the window changes size. Nothing is moved while a mouse
-  /// button is down, so a drag in progress is never fought.
+  /// dividers directly. SwiftUI applies the caller's width preferences to a new split shortly
+  /// after it appears, so the remembered widths are put back after each resize the split makes on
+  /// its own, until the user drags a divider or the window changes size. Nothing is moved while a
+  /// mouse button is down, so a drag in progress is never fought.
   final class SplitWidthMirrorView: NSView {
     /// The widths shared by both splits.
     private let widths: FlexiColumnWidths
