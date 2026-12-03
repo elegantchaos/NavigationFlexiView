@@ -2,6 +2,28 @@
 
 A SwiftUI container for apps whose sidebar destinations use different column counts. Requires macOS 26.7 or iOS/iPadOS 26.7, and Swift 6.4.
 
+## Motivation
+
+An app I'm working on uses a standard 3-column layout for most of its content, with categories, indexes for each category, and then a detail view for the selected item.
+
+However, it also has a few tool panels that I wanted to be selectable via the sidebar, but which only have a detail view, and not an index.
+
+SwiftUI’s `NavigationSplitView` supports modes that let you hide the sidebar, or not have it at all, but not one that lets you selectively hide the middle content column.
+
+You can work around this by quietly switching between two different split views, depending on which sidebar item the user has selected. This works ok, but there are a few fiddly details needed to keep the two in sync, keep the selection appearance consistent, and keep the transition animations working properly in compact mode.
+
+NavigationFlexiView aims to do all the fiddly bits for you, and provide a drop-in replacement for NavigationSplitView, with minimal code changes required to adopt it.
+
+**Books uses three columns**
+
+![The macOS example with Books selected in the sidebar, a book index in the middle and The Lantern Archive in the detail pane.](Extras/Example/Screenshots/books.png)
+
+**Capture uses two columns**
+
+![The same macOS window with Capture selected in the sidebar and the tool filling the detail pane.](Extras/Example/Screenshots/capture.png)
+
+## Usage
+
 In Xcode, add the [GitHub package](https://github.com/elegantchaos/NavigationFlexiView) and link the `NavigationFlexiView` library product. You can also add a local checkout as a package dependency.
 
 ```swift
