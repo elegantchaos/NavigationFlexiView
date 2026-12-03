@@ -32,22 +32,26 @@ NavigationFlexiView(
   layout: { $0.hasIndex ? .threeColumn : .twoColumn }
 ) {
   Sidebar(selection: $selectedDestination)
+    .navigationSplitViewColumnWidth(min: 180, ideal: 240)
 } content: {
   Index(destination: selectedDestination)
+    .navigationSplitViewColumnWidth(min: 160, ideal: 260)
 } detail: {
   Detail(destination: selectedDestination)
-} compact: {
-  CompactBrowser()
 }
 ```
 
-The caller owns selection and compact routes. With no selection, the view starts in three columns at regular widths. In a two-column split, the index builder is skipped. At compact widths, the compact builder stays mounted as the selection changes.
+The caller owns the selection. With no selection, the view uses three columns. The middle column is only shown for three-column destinations.
 
-On macOS, apply `.navigationFlexiSidebarFocus()` to the sidebar's focusable list to transfer keyboard focus after replacing a split. The container carries user-resized sidebar widths between the two native split views and restores the middle-column width when returning to three columns. Widths belong to the mounted container. SwiftUI uses preferred widths on iPadOS, where its native split does not expose the Mac divider-resize notification.
+Set column widths with `navigationSplitViewColumnWidth`, as you would for `NavigationSplitView`. On macOS, when the user drags a divider, the view carries the new sidebar and middle-column widths across to the other split, and restores them when switching back. Widths belong to the mounted view.
+
+At compact widths, such as on iPhone, the view collapses into a navigation stack just as `NavigationSplitView` does. It keeps the same split mounted as the selection changes, so pushes and Back behave normally. A two-column destination's detail is pushed directly from the sidebar.
+
+On macOS, apply `.navigationFlexiSidebarFocus()` to the sidebar's focusable list to transfer keyboard focus after replacing a split.
 
 ## Example
 
-Open the [example workspace](Extras/Example/Example.xcworkspace) to run the sample browser on Mac, iPhone, or iPad. It shows library destinations with three columns, a direct Capture destination, and the compact stack. The [example README](Extras/Example/README.md) lists the interactions to try.
+Open the [example workspace](Extras/Example/Example.xcworkspace) to run the sample browser on Mac, iPhone, or iPad. It shows library destinations with three columns and a direct Capture destination. The [example README](Extras/Example/README.md) lists the interactions to try.
 
 ## License
 

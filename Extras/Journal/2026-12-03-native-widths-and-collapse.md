@@ -1,0 +1,9 @@
+# Native Widths and Collapse
+
+The view now takes column widths from the caller's `navigationSplitViewColumnWidth` modifiers and no longer applies widths of its own. Those modifiers pass their values to the enclosing split privately, so the package cannot read them. Instead, an AppKit view in the sidebar pane records the dividers' positions when the user drags them, and moves the replacement split's dividers to the same positions with `NSSplitView.setPosition(_:ofDividerAt:)` once it has laid out. The middle column's width is measured from the visible edge, because AppKit can extend that pane under the glass sidebar.
+
+The `compact` builder is gone. At compact widths the view always mounts the three-column split, so the collapsed navigation stack is never replaced, and shows a two-column destination's detail in the middle column, which the collapsed split pushes when a sidebar row is selected. The example lost its separate compact stack and its compact route links.
+
+Checks on iOS 27.0 simulators: on iPhone, Capture pushed directly from Browse, Books pushed its index and then an item, and Back returned through each screen. On iPad at regular width, the split switched between two and three columns. On macOS, run in a tart clone with `agt vm`: the example's widths applied at launch; a sidebar widened in Books carried into Capture; a sidebar narrowed in Capture and a middle column narrowed in Books both came back on returning to Books; and the dividers stayed put after the window was widened and the destinations switched again.
+
+Not checked: compact width on iPad, in split screen or Slide Over, and dragging the iPad divider. Mirroring is macOS-only, so an iPad divider drag is not carried across a switch. Whether the iPhone pushes animate was not checked; the screenshots show only where each step ended. The recorder relies on the private `NSSplitViewUserResizeKey` notification key to tell user drags from layout, as before.
