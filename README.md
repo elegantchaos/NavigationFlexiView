@@ -14,13 +14,9 @@ You can work around this by quietly switching between two different split views,
 
 NavigationFlexiView aims to do all the fiddly bits for you, and provide a drop-in replacement for NavigationSplitView, with minimal code changes required to adopt it.
 
-**Books uses three columns**
-
-![The macOS example with Books selected in the sidebar, a book index in the middle and The Lantern Archive in the detail pane.](Extras/Example/Screenshots/books.png)
-
-**Capture uses two columns**
-
-![The same macOS window with Capture selected in the sidebar and the tool filling the detail pane.](Extras/Example/Screenshots/capture.png)
+| ![The macOS example with Books selected in the sidebar, a book index in the middle and The Lantern Archive in the detail pane.](Extras/Example/Screenshots/books.png) | ![The same macOS window with Capture selected in the sidebar and the tool filling the detail pane.](Extras/Example/Screenshots/capture.png) |
+| :---: | :---: |
+| `main ui uses three columns` | `tools use two columns` |
 
 ## Usage
 
