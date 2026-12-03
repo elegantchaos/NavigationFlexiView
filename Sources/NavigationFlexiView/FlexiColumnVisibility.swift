@@ -75,16 +75,21 @@ final class FlexiColumnVisibility {
     }
   }
 
-  /// Makes a newly regular split act on the current choice.
+  /// Makes a newly mounted split act on the current choice.
   ///
-  /// A split that expands from compact width, or first appears, can ignore a value that has not
-  /// changed. Showing `.automatic` for a moment and then the choice gives it a change to act on.
+  /// On iPadOS a split that is newly mounted or expands from compact width can ignore a value that
+  /// has not changed, and writes interim values while it sets itself up. Showing `.automatic` for a
+  /// moment and then the choice gives it a change to act on, and its interim writes are ignored.
+  /// A macOS split acts on its value, and changing the value rebuilds its column layout, which
+  /// would undo restored widths, so the choice is not re-applied there.
   func reapply() async {
     hasAdapted = false
-    guard choice != .automatic else { return }
-    isReapplying = true
-    await Task.yield()
-    isReapplying = false
+    #if os(iOS)
+      guard choice != .automatic else { return }
+      isReapplying = true
+      await Task.yield()
+      isReapplying = false
+    #endif
   }
 
   /// Keeps a split's write as the new choice, unless it is the platform adapting to the width.

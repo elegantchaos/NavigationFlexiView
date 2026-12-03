@@ -10,7 +10,10 @@
   ///
   /// It lives in the sidebar pane and finds the enclosing `NSSplitView` by ancestry, again whenever
   /// a split reports a resize, because SwiftUI can rebuild the native split around it. It positions
-  /// dividers directly, so it never competes with the caller's SwiftUI width preferences.
+  /// dividers directly. SwiftUI applies the caller's width preferences to a new split shortly after
+  /// it appears, so the remembered widths are put back after each resize the split makes on its own,
+  /// until the user drags a divider or the window changes size. Nothing is moved while a mouse
+  /// button is down, so a drag in progress is never fought.
   final class SplitWidthMirrorView: NSView {
     /// The widths shared by both splits.
     private let widths: FlexiColumnWidths
@@ -21,8 +24,12 @@
     /// The ancestor that owns the divider positions.
     private weak var splitView: NSSplitView?
 
-    /// Whether the remembered widths still need to be applied to this split.
-    private var needsRestore = true
+    /// The window size while the remembered widths are kept in a newly joined split; nil once the
+    /// user drags a divider or the window changes size.
+    private var restoringWindowSize: CGSize?
+
+    /// Whether this view is moving a divider, so the resulting notifications are its own.
+    private var isMovingDivider = false
 
     /// Creates a view that mirrors into and out of the given widths.
     init(widths: FlexiColumnWidths, hasContentColumn: Bool) {
@@ -55,14 +62,14 @@
     /// Any split's notification is considered, because SwiftUI can rebuild the native split while
     /// this view stays in place; the enclosing split is found again each time.
     @objc private func splitDidResize(_ notification: Notification) {
-      guard let split = notification.object as? NSSplitView,
+      guard !isMovingDivider, let split = notification.object as? NSSplitView,
         let sidebar = split.arrangedSubviews.first, isDescendant(of: sidebar)
       else { return }
       if split !== splitView {
-        splitView = split
-        needsRestore = true
+        join(split)
       }
       if notification.userInfo?["NSSplitViewUserResizeKey"] as? NSNumber == 1 {
+        restoringWindowSize = nil
         recordWidths()
       } else {
         restoreIfNeeded()
@@ -77,14 +84,19 @@
           isDescendant(of: sidebar)
         {
           if split !== splitView {
-            splitView = split
-            needsRestore = true
+            join(split)
           }
           restoreIfNeeded()
           return
         }
         view = current.superview
       }
+    }
+
+    /// Starts keeping the remembered widths in a newly joined split.
+    private func join(_ split: NSSplitView) {
+      splitView = split
+      restoringWindowSize = window?.frame.size
     }
 
     /// Copies the visible sidebar and middle-column widths into the shared widths.
@@ -99,21 +111,33 @@
       }
     }
 
-    /// Moves the dividers to the remembered widths, once, after the split first has a size.
+    /// Moves the dividers back to the remembered widths while the split is still being set up.
     private func restoreIfNeeded() {
-      guard needsRestore, let splitView, splitView.bounds.width > 0,
-        let sidebar = splitView.arrangedSubviews.first, sidebar.frame.width > 0
+      guard let size = restoringWindowSize, let window, let splitView else { return }
+      guard window.frame.size == size else {
+        restoringWindowSize = nil
+        return
+      }
+      guard NSEvent.pressedMouseButtons == 0 else { return }
+      isMovingDivider = true
+      defer { isMovingDivider = false }
+      guard splitView.bounds.width > 0, let sidebar = splitView.arrangedSubviews.first,
+        sidebar.frame.width > 0
       else { return }
-      needsRestore = false
 
-      if let width = widths.sidebar, !splitView.isSubviewCollapsed(sidebar) {
+      if let width = widths.sidebar, !splitView.isSubviewCollapsed(sidebar),
+        abs(sidebar.frame.width - width) >= 0.5
+      {
         splitView.setPosition(width, ofDividerAt: 0)
       }
       let panes = splitView.arrangedSubviews
       if hasContentColumn, let width = widths.content, panes.count > 2,
         !splitView.isSubviewCollapsed(panes[1])
       {
-        splitView.setPosition(visibleMinX(of: 1, in: panes) + width, ofDividerAt: 1)
+        let start = visibleMinX(of: 1, in: panes)
+        if abs(panes[1].frame.maxX - start - width) >= 0.5 {
+          splitView.setPosition(start + width, ofDividerAt: 1)
+        }
       }
     }
 

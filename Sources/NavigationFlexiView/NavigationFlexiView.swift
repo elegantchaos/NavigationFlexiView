@@ -98,6 +98,6 @@ public struct NavigationFlexiView<Sidebar: View, Content: View, Detail: View>: V
     .modifier(
       FlexiVisibilitySync(
         columnVisibility: columnVisibility, visibility: visibility,
-        isRegular: horizontalSizeClass != .compact))
+        isRegular: horizontalSizeClass != .compact, isTwoColumn: isTwoColumn))
   }
 }
