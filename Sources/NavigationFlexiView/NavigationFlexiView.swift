@@ -75,8 +75,9 @@ public struct NavigationFlexiView<Sidebar: View, Content: View, Detail: View>: V
 
   /// Shows the native split for the current size class and selection.
   public var body: some View {
+    let isCollapsed = horizontalSizeClass == .compact
     Group {
-      if isTwoColumn && horizontalSizeClass != .compact {
+      if isTwoColumn && !isCollapsed {
         NavigationSplitView(columnVisibility: $visibility.twoColumn) {
           sidebar
             .modifier(FlexiSidebar(widths: widths, hasContentColumn: false, hasSelection: true))
@@ -102,11 +103,11 @@ public struct NavigationFlexiView<Sidebar: View, Content: View, Detail: View>: V
       }
     }
     .navigationSplitViewStyle(.balanced)
-    .environment(\.isNavigationFlexiCollapsed, horizontalSizeClass == .compact)
+    .environment(\.isNavigationFlexiCollapsed, isCollapsed)
     .modifier(
       FlexiVisibilitySync(
         columnVisibility: columnVisibility, visibility: visibility,
-        isRegular: horizontalSizeClass != .compact, isTwoColumn: isTwoColumn))
+        isRegular: !isCollapsed, isTwoColumn: isTwoColumn))
   }
 }
 

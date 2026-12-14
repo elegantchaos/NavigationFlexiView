@@ -127,7 +127,9 @@ final class Router {
 
 Bind the sidebar to `$router.destination` and each index to `$router[destination]`, using `NavigationLink(value:)` rows inside `List(selection:)` as in the sidebar example above. Build the detail from the current destination and its item.
 
-A collapsed split pushes the detail whenever the middle column has a selection. Restore a remembered item only at regular widths, and at compact widths clear the active item instead, so a destination opens on its index rather than jumping straight to an item:
+A collapsed split pushes the detail whenever the middle column has a selection. Restore a remembered item at regular widths. At compact widths, clear the active item so the destination opens on its index.
+
+Put this code in the view that hosts `NavigationFlexiView`. There, `horizontalSizeClass` describes the whole split. A callback inside a column reads `isNavigationFlexiCollapsed`.
 
 ```swift
 @Environment(\.horizontalSizeClass) private var horizontalSizeClass
