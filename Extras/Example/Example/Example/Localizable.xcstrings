@@ -1,6 +1,30 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "diagnostics.flexiCollapsed": {
+      "comment": "Label for the Boolean isNavigationFlexiCollapsed in the navigation lab.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flexi collapsed"
+          }
+        }
+      }
+    },
+    "diagnostics.paneWidthClass": {
+      "comment": "Label for the horizontal size class of this pane in the navigation lab.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pane size class"
+          }
+        }
+      }
+    },
     "sidebar.title": {
       "comment": "Title for a sample sidebar group or destination.",
       "extractionState": "manual",

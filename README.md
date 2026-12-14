@@ -60,6 +60,12 @@ Set column widths with `navigationSplitViewColumnWidth`, as you would for `Navig
 
 At compact widths, such as on iPhone, the view collapses into a navigation stack just as `NavigationSplitView` does. It keeps the same split mounted as the selection changes, so pushes and Back behave normally. A two-column destination's detail is pushed directly from the sidebar.
 
+Columns that behave differently when collapsed should read `isNavigationFlexiCollapsed` from the environment, not `horizontalSizeClass`. On iPad each column reports its own width class, so the narrow sidebar reads compact even while every column is showing:
+
+```swift
+@Environment(\.isNavigationFlexiCollapsed) private var isCollapsed
+```
+
 ### Sidebar focus on macOS
 
 Clicking a sidebar row that changes between two and three columns replaces the split, so on macOS the sidebar list is a new view without keyboard focus. The row the user just clicked is then drawn with the inactive selection highlight, as if the sidebar had lost focus. Apply `.navigationFlexiSidebarFocus()` to the sidebar's `List` to give the new list focus when it appears with a selection:
@@ -121,7 +127,9 @@ final class Router {
 
 Bind the sidebar to `$router.destination` and each index to `$router[destination]`, using `NavigationLink(value:)` rows inside `List(selection:)` as in the sidebar example above. Build the detail from the current destination and its item.
 
-A collapsed split pushes the detail whenever the middle column has a selection. Restore a remembered item only at regular widths, and at compact widths clear the active item instead, so a destination opens on its index rather than jumping straight to an item:
+A collapsed split pushes the detail whenever the middle column has a selection. Restore a remembered item at regular widths. At compact widths, clear the active item so the destination opens on its index.
+
+Put this code in the view that hosts `NavigationFlexiView`. There, `horizontalSizeClass` describes the whole split. A callback inside a column reads `isNavigationFlexiCollapsed`.
 
 ```swift
 @Environment(\.horizontalSizeClass) private var horizontalSizeClass

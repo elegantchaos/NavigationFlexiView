@@ -16,7 +16,8 @@ import SwiftUI
 /// pushed in place of the middle column there. Switching between two and three columns replaces
 /// the native split, so the caller's sidebar and detail are rebuilt and should keep their state
 /// outside the view. Use `navigationFlexiSidebarFocus()` on the sidebar's focusable list to
-/// transfer Mac keyboard focus when the split is replaced.
+/// transfer Mac keyboard focus when the split is replaced. Columns read
+/// `isNavigationFlexiCollapsed` from the environment to learn whether the split has collapsed.
 public struct NavigationFlexiView<Sidebar: View, Content: View, Detail: View>: View {
   /// The layout for the current selection; nil when nothing is selected.
   private let layout: NavigationFlexiLayout?
@@ -74,8 +75,9 @@ public struct NavigationFlexiView<Sidebar: View, Content: View, Detail: View>: V
 
   /// Shows the native split for the current size class and selection.
   public var body: some View {
+    let isCollapsed = horizontalSizeClass == .compact
     Group {
-      if isTwoColumn && horizontalSizeClass != .compact {
+      if isTwoColumn && !isCollapsed {
         NavigationSplitView(columnVisibility: $visibility.twoColumn) {
           sidebar
             .modifier(FlexiSidebar(widths: widths, hasContentColumn: false, hasSelection: true))
@@ -101,10 +103,11 @@ public struct NavigationFlexiView<Sidebar: View, Content: View, Detail: View>: V
       }
     }
     .navigationSplitViewStyle(.balanced)
+    .environment(\.isNavigationFlexiCollapsed, isCollapsed)
     .modifier(
       FlexiVisibilitySync(
         columnVisibility: columnVisibility, visibility: visibility,
-        isRegular: horizontalSizeClass != .compact, isTwoColumn: isTwoColumn))
+        isRegular: !isCollapsed, isTwoColumn: isTwoColumn))
   }
 }
 
