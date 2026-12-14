@@ -21,5 +21,8 @@ struct ExampleIndex: View {
       }
     }
     .navigationTitle(Text(destination.title))
+    .safeAreaInset(edge: .bottom) {
+      NavigationEnvironmentReadout()
+    }
   }
 }

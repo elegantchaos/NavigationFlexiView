@@ -26,6 +26,9 @@ struct ExampleBrowser: View {
       layout: { $0.hasIndex ? .threeColumn : .twoColumn }
     ) {
       ExampleSidebar(destination: $selection.destination)
+        .safeAreaInset(edge: .bottom) {
+          NavigationEnvironmentReadout()
+        }
         #if os(macOS)
           .navigationSplitViewColumnWidth(min: 180, ideal: 240)
         #endif
@@ -39,6 +42,9 @@ struct ExampleBrowser: View {
         destination: selection.destination,
         item: selection.destination.flatMap { selection[$0] }
       )
+      .safeAreaInset(edge: .bottom) {
+        NavigationEnvironmentReadout()
+      }
     }
     .onChange(of: selection.destination, initial: true, restoreRememberedItem)
   }
