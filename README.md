@@ -60,6 +60,12 @@ Set column widths with `navigationSplitViewColumnWidth`, as you would for `Navig
 
 At compact widths, such as on iPhone, the view collapses into a navigation stack just as `NavigationSplitView` does. It keeps the same split mounted as the selection changes, so pushes and Back behave normally. A two-column destination's detail is pushed directly from the sidebar.
 
+Columns that behave differently when collapsed should read `isNavigationFlexiCollapsed` from the environment, not `horizontalSizeClass`. On iPad each column reports its own width class, so the narrow sidebar reads compact even while every column is showing:
+
+```swift
+@Environment(\.isNavigationFlexiCollapsed) private var isCollapsed
+```
+
 ### Sidebar focus on macOS
 
 Clicking a sidebar row that changes between two and three columns replaces the split, so on macOS the sidebar list is a new view without keyboard focus. The row the user just clicked is then drawn with the inactive selection highlight, as if the sidebar had lost focus. Apply `.navigationFlexiSidebarFocus()` to the sidebar's `List` to give the new list focus when it appears with a selection:
